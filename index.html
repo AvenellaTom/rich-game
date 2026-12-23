@@ -1930,17 +1930,35 @@ let speedUntil=0;
 function useCooler(){ speedUntil=performance.now()+20000; toast('🥤 Hydrated! You walk faster for 20 seconds'); beep(720,.1); }
 let snackUntil=0;
 const SNACKS=[['🍪','Cookie','A classic. Crumbs on the keyboard are a feature.'],['🥐','Croissant','Flaky, buttery, gone in four bites.'],['🍌','Banana','Healthy choice! Your future self says thanks.'],['🍫','Chocolate','Emergency chocolate. This counts as an emergency.'],['🥤','Iced coffee','Cold brew, extra ice. Productivity unlocked.'],['🥗','Salad pot','Look at you, eating vegetables at your desk.']];
+/* three local snacks per office, on top of the shared six */
+const LOCAL_SNACKS={
+ dubai:[['🍩','Luqaimat','Crispy, golden, drenched in date syrup. One is never one.'],['🌴','Dates','Khalas dates from the pantry. Nature\'s own energy bar.'],['🫓','Regag','Paper-thin Emirati bread with cheese and egg. Crunch first, questions later.']],
+ capetown:[['🥩','Biltong','Proper South African biltong. The Cape Town team guards this drawer.'],['🥨','Koeksister','Plaited, fried and soaked in syrup. Sticky fingers, happy face.'],['🫖','Rusk and rooibos','Dunk the rusk, sip the rooibos. The meeting can wait.']],
+ beirut:[['🫓','Man\'oushe','Za\'atar man\'oushe, warm from the oven. Breakfast of champions.'],['🥯','Ka\'ak','Sesame ka\'ak with a pinch of za\'atar. Built for eating on the move.'],['🍯','Baklava','Pistachio, syrup and a hundred layers. Share it. Or don\'t.']],
+ cairo:[['🧆','Ta\'ameya','Egyptian falafel, made with fava beans. Crispy outside, green inside.'],['🍰','Basbousa','Semolina cake soaked in syrup. Pairs well with a deadline.'],['🥞','Feteer','Flaky, buttery feteer meshaltet. Every layer is a good decision.']]
+};
+function localSnacks(){ return LOCAL_SNACKS[map.id]||[]; }
+function sharedTried(){ return Object.keys(G.ate||{}).filter(k=>/^\d+$/.test(k)).length; }
 function useSnack(){ if(dlg.on) return; G.ate=G.ate||{};
-  let h='<h2>🍪 SNACK BAR</h2><div class="q">Grab a snack: you earn <b>double ⭐ for 60 seconds</b>.<br><span style="font-size:12px;color:#9fc0d8">Try all six for a Foodie bonus · '+Object.keys(G.ate).length+'/6 tried</span></div><div class="snk">';
+  const L=localSnacks(), city=String(map.name||'').replace(/[^A-Za-z ]/g,'').trim(), lt=L.filter((x,k)=>G.ate[map.id+':'+k]).length;
+  let h='<h2>🍪 SNACK BAR</h2><div class="q">Grab a snack: you earn <b>double ⭐ for 60 seconds</b>.<br><span style="font-size:12px;color:#9fc0d8">Try all six for a Foodie bonus · '+sharedTried()+'/6 tried</span></div><div class="snk">';
   SNACKS.forEach(([e,n],i)=>{ h+='<button class="opt" data-s="'+i+'"><span style="font-size:26px">'+e+'</span><br>'+esc(n)+(G.ate[i]?' ✓':'')+'</button>'; });
-  h+='</div><button class="btn ghost" id="sClose" style="margin-top:12px">NOT NOW</button>';
-  openModal(h,k=>{ const n=parseInt(k,10); if(n>=1&&n<=6) eat(n-1); else if(['escape','j'].includes(k.toLowerCase())) closeModal(); });
-  document.querySelectorAll('.snk [data-s]').forEach(b=>b.addEventListener('click',()=>eat(+b.dataset.s)));
+  h+='</div>';
+  if(L.length){ h+='<div class="q" style="margin-top:12px"><b>Local favourites'+(city?' · '+esc(city):'')+'</b><br><span style="font-size:12px;color:#9fc0d8">Try all three for a Local Hero bonus · '+lt+'/3 tried</span></div><div class="snk">';
+    L.forEach(([e,n],k)=>{ h+='<button class="opt" data-s="'+map.id+':'+k+'"><span style="font-size:26px">'+e+'</span><br>'+esc(n)+(G.ate[map.id+':'+k]?' ✓':'')+'</button>'; });
+    h+='</div>'; }
+  h+='<button class="btn ghost" id="sClose" style="margin-top:12px">NOT NOW</button>';
+  openModal(h,k=>{ const n=parseInt(k,10); if(n>=1&&n<=6) eat(n-1); else if(n>=7&&n<=6+L.length) eat(map.id+':'+(n-7)); else if(['escape','j'].includes(k.toLowerCase())) closeModal(); });
+  document.querySelectorAll('.snk [data-s]').forEach(b=>b.addEventListener('click',()=>{ const v=b.dataset.s; eat(/^\d+$/.test(v)?+v:v); }));
   $('sClose').addEventListener('click',closeModal); }
-function eat(i){ closeModal(); const [e,n,line]=SNACKS[i]; G.ate=G.ate||{}; const first=!G.ate[i]; G.ate[i]=1;
+function eat(i){ closeModal(); G.ate=G.ate||{};
+  let item, local=typeof i==='string';
+  if(local){ const [o,k]=i.split(':'); item=(LOCAL_SNACKS[o]||[])[+k]; } else item=SNACKS[i];
+  if(!item) return; const [e,n,line]=item; const first=!G.ate[i]; G.ate[i]=1;
   snackUntil=performance.now()+60000; beep(660,.08); setTimeout(()=>beep(880,.1),90);
   toast(e+' '+n+'! Double ⭐ for 60 seconds');
-  if(first&&Object.keys(G.ate).length===6) setTimeout(()=>addRep(5,'Foodie: tried every snack 🍽️'),1400);
+  if(first&&!local&&sharedTried()===6) setTimeout(()=>addRep(5,'Foodie: tried every snack 🍽️'),1400);
+  if(first&&local){ const o=i.split(':')[0]; if((LOCAL_SNACKS[o]||[]).every((x,k)=>G.ate[o+':'+k])) setTimeout(()=>addRep(3,'Local Hero: tried every local snack 🗺️'),1400); }
   say({name:e+' '+n,icon:e},[line]); save(); }
 
 /* =====================================================================
@@ -2271,7 +2289,7 @@ function help(){ if(dlg.on) return;
    '🎮 Every office has <b>two challenges</b> on desks around the room. Finishing all 8 is part of the story. Beat all 8 targets to become <b>Office Champion</b> 🏆<br>'+
    '⭐ Earn reputation by meeting the team, helping walk-in clients, coffee runs and watering plants.<br>'+
    '🥤 <b>Thirsty?</b> Drink from the water cooler to walk faster for 20 seconds.<br>'+
-   '🍪 <b>Hungry?</b> Visit the snack bar for double ⭐ for 60 seconds. Try all six snacks for a bonus.<br>'+
+   '🍪 <b>Hungry?</b> Visit the snack bar for double ⭐ for 60 seconds. Try all six snacks for a bonus, and every office has three local favourites too.<br>'+
    '🔍 <b>Z</b> zooms, <b>M</b> mutes. Progress saves automatically.</div>'+
    '<div class="q" style="margin-top:6px">🕹️ <b>Challenge practice</b> (doesn\'t count):<br>'+ARC_ORDER.map(k=>'<button class="btn ghost prac" data-a="'+k+'" style="margin:4px 3px;padding:6px 10px;font-size:12px">'+ARC[k].icon+' '+esc(ARC[k].name)+'</button>').join('')+'</div><button class="btn" id="hClose">GOT IT</button>',
    k=>{ if(['h','escape','enter',' ','e'].includes(k.toLowerCase())) closeModal(); });
