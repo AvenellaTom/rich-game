@@ -206,6 +206,20 @@ body.touch #prompt{ left:auto; right:110px; transform:none; bottom:max(40px,env(
 #title .name{ font-family:'Bungee',sans-serif; font-size:clamp(28px,6.4vw,64px); line-height:1; margin-top:10px; letter-spacing:1px;
   background:linear-gradient(180deg,#ffffff 0%,#ffe7b0 45%,#ffb347 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
   filter:drop-shadow(0 4px 0 #6b2f1a) drop-shadow(0 10px 24px rgba(0,0,0,.55)); animation:pop .8s .15s cubic-bezier(.2,.9,.3,1.3) both; }
+
+/* title lockup: logo, chapter and name share one centred column, with extruded 3D type */
+.lockup{ display:flex; flex-direction:column; align-items:center; width:min(440px,78vw); perspective:900px; animation:float3d 7s ease-in-out infinite; transform-style:preserve-3d; }
+@keyframes float3d{ 0%,100%{ transform:rotateX(6deg) rotateY(-4deg) translateY(0); } 50%{ transform:rotateX(4deg) rotateY(4deg) translateY(-6px); } }
+.lockup .logoWrap{ width:100%; }
+#title .lockup .logo{ filter:drop-shadow(0 1px 0 #1a6aa0) drop-shadow(0 1px 0 #165d8c) drop-shadow(0 1px 0 #135079) drop-shadow(0 1px 0 #104466) drop-shadow(0 2px 0 #0c3652) drop-shadow(0 14px 22px rgba(0,0,0,.55)) brightness(1.12); }
+.lockup .logoWrap{ -webkit-mask:none; }
+.lockup .shine{ -webkit-mask:var(--logo) center/contain no-repeat; mask:var(--logo) center/contain no-repeat; }
+.lockup .chap{ display:flex; align-items:center; gap:12px; width:100%; margin:14px 0 6px; font:800 clamp(11px,1.5vw,15px) Rubik,Arial,sans-serif; letter-spacing:.5em; color:var(--gold); text-shadow:0 2px 8px rgba(0,0,0,.6); }
+.lockup .chap span{ padding-left:.5em; white-space:nowrap; }
+.lockup .chap i{ flex:1; height:2px; background:linear-gradient(90deg,transparent,var(--gold)); border-radius:2px; }
+.lockup .chap i:last-child{ background:linear-gradient(270deg,transparent,var(--gold)); }
+#title .lockup .name{ margin-top:2px; font-size:min(52px,8.4vw); line-height:1.02; letter-spacing:.5px; width:100%;
+  filter:drop-shadow(0 1px 0 #e08a3a) drop-shadow(0 1px 0 #c86f2a) drop-shadow(0 1px 0 #a9561f) drop-shadow(0 1px 0 #8a4318) drop-shadow(0 1px 0 #6b3012) drop-shadow(0 1px 0 #50230d) drop-shadow(0 12px 20px rgba(0,0,0,.6)); }
 #title .tag{ margin-top:12px; font-size:clamp(12px,1.6vw,15px); font-weight:600; color:#ffe9c7; text-shadow:0 2px 10px rgba(0,0,0,.6); }
 .btn.big{ font-size:clamp(16px,2vw,19px); padding:15px 44px; position:relative; overflow:hidden; }
 .btn.big::after{ content:''; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent); animation:btnshine 2.8s ease-in-out infinite; }
@@ -356,8 +370,11 @@ kbd{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); b
   <div id="tShade"></div>
   <!-- stage 1: attract screen -->
   <div id="tHero">
-    <div class="logoWrap"><img class="logo logoImg" alt="Rich Marketing"><i class="shine"></i></div>
-    <div class="name"><small>CHAPTER ONE</small>THE MYSTERY STICKY NOTE</div>
+    <div class="lockup">
+      <div class="logoWrap"><img class="logo logoImg" alt="Rich Marketing"><i class="shine"></i></div>
+      <div class="chap"><i></i><span>CHAPTER ONE</span><i></i></div>
+      <div class="name">THE MYSTERY<br>STICKY NOTE</div>
+    </div>
     <div class="tag">Four teams · Twenty-five colleagues · One sticky note</div>
     <button class="btn big" id="bPlay">▶&nbsp; PLAY</button>
     <div id="contCard" class="hidden">
@@ -1142,7 +1159,7 @@ function interact(){ if(busy()) return; if(near) near.act(); }
 const ARC={
  brief:{name:'Brief Rush',icon:'📨',col:'#2080b9',target:1400,unit:'pts',office:'dubai',prop:[5,9],stand:[5.5,8.25],obj:'Laptop',
    how:'Client briefs are flying in! Send each one to the right team before it times out.<br><b>A</b> Social · <b>B</b> Video · <b>C</b> Design · <b>D</b> Performance. Click, or press A–D or 1–4.'},
- dash:{name:'Deadline Dash',icon:'🏃',col:'#e67e22',target:1500,unit:'pts',office:'dubai',prop:[31,13],stand:[31.5,12.25],obj:'Laptop',
+ dash:{name:'Deadline Dash',icon:'🏃',col:'#e67e22',target:1500,unit:'pts',office:'cairo',prop:[17,15],stand:[17.5,14.25],obj:'Laptop',
    how:'The deadline is coming! Jump over last-minute "quick changes" and grab coffee on the way.<br><b>Space</b>, <b>↑</b> or tap to jump. You have 3 lives. Reach the deadline to finish.'},
  colour:{name:'Brand Colour Match',icon:'🎨',col:'#9b59b6',target:900,unit:'pts',office:'capetown',prop:[4,3],stand:[4.5,4.45],obj:'Design table',
    how:'The client\'s signature shade, from Elephant\'s Breath to Midnight Shawarma, is on top. Find the exact match among four near-identical swatches.<br>Click, or press <b>1–4</b>. Every round is subtler and faster. 10 rounds.'},
@@ -1152,7 +1169,7 @@ const ARC={
    how:'A post goes live in seconds! Pick the best caption for the brand.<br>Press <b>1</b>, <b>2</b> or <b>3</b>, or tap. Faster answers earn more engagement.'},
  typo:{name:'Spot the Typo',icon:'🔍',col:'#16a085',target:1300,unit:'pts',office:'beirut',prop:[17,15],stand:[17.5,14.25],obj:'Copy desk',
    how:'This ad goes to print in seconds! Click every misspelt word before time runs out.<br>Each round has 3 typos. Clicking a correct word costs points. 6 rounds.'},
- beat:{name:'Cut on the Beat',icon:'✂️',col:'#c0392b',target:5200,unit:'pts',office:'cairo',prop:[17,15],stand:[17.5,14.25],obj:'Edit suite',
+ beat:{name:'Cut on the Beat',icon:'✂️',col:'#c0392b',target:5200,unit:'pts',office:'dubai',prop:[13,9],stand:[13.5,8.25],obj:'Edit suite',
    how:'The edit suite needs you! Cut the video and audio exactly on the beat as the markers hit the red playhead.<br><b>F</b> (or ◀) = video cut · <b>J</b> (or ▶) = audio cut. Perfect timing and combos score big. Off-beat taps cost points.'},
  memory:{name:'Ad Set Memory',icon:'🃏',col:'#2c7be5',target:1200,unit:'pts',office:'cairo',prop:[31,17],stand:[31.5,16.25],obj:'Laptop',
    how:'Flip the cards and match the 8 pairs of ad formats and metrics.<br>Click or tap two cards at a time. Fewer mistakes and a faster finish score more.'}
@@ -1363,7 +1380,7 @@ beat(c,g){
     // preview monitor
     g.fillStyle='#1b1f29'; aRR(g,230,56,340,190,10); g.fill(); const mg=g.createLinearGradient(0,64,0,236); mg.addColorStop(0,['#ff9a5a','#3a7bd5','#f7b267','#2bb3a3','#8e44ad'][S.scene%5]); mg.addColorStop(1,'#11151c'); g.fillStyle=mg; g.fillRect(240,64,320,174);
     g.font='96px serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(SCN[S.scene],400,152); g.textBaseline='alphabetic';
-    aText(g,'● REC  CAIRO_EDIT_v'+(S.scene+1),250,82,'700 11px Rubik,Arial','#ff5252','left'); }
+    aText(g,'● REC  RICH_EDIT_v'+(S.scene+1),250,82,'700 11px Rubik,Arial','#ff5252','left'); }
     if(S.combo>=5) aText(g,'🔥 COMBO x'+S.combo,690,150,'900 20px Rubik,Arial','#ffd166');
     // timeline
     g.fillStyle='#161a22'; g.fillRect(0,262,800,170); aText(g,'V1',20,306,'800 12px Rubik,Arial','#7aa7ff','left'); aText(g,'A1',20,386,'800 12px Rubik,Arial','#7dffb0','left');
@@ -1536,6 +1553,25 @@ function deskScene(opt){ opt=opt||{};
 }
 function roundRectPath(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 
+/* ---------- shared 3D Dubai skyline (title screen + Deadline Dash) ---------- */
+function mkWinTex(seed,lit){ return cTex(128,256,(g,w,h)=>{ g.fillStyle='#1d1830'; g.fillRect(0,0,w,h); let r=seed||1; const rnd=()=>((r=r*16807%2147483647)/2147483647);
+  for(let y=10;y<h;y+=16) for(let x=8;x<w;x+=18){ const on=rnd()<(lit||.22); g.fillStyle=on?(rnd()<.5?'#ffd590':'#ffe9c2'):'rgba(70,80,120,.55)'; g.fillRect(x,y,9,8); } }); }
+function mkSkyline(scene,o){ o=o||{}; const grp=new THREE.Group(); scene.add(grp); const texs=[mkWinTex(7,.2),mkWinTex(13,.28),mkWinTex(29,.16)];
+  const z0=o.z0||-40, n=o.n||34, span=o.span||140, x0=o.x0||-70;
+  for(let i=0;i<n;i++){ const h=5+Math.pow(Math.random(),1.6)*(o.maxH||22), w=3+Math.random()*4, d=3+Math.random()*3; const t=texs[i%3].clone(); t.needsUpdate=true; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(w/4,h/7);
+    const m=new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.55,roughness:.5,metalness:.35,color:0x8c86a8});
+    const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); const far=Math.random(); b.position.set(x0+i*span/n+Math.random()*2,h/2,z0-far*20); grp.add(b);
+    if(Math.random()<.3){ const cap=new THREE.Mesh(new THREE.BoxGeometry(w*.6,h*.12,d*.6),m); cap.position.set(b.position.x,h+h*.06,b.position.z); grp.add(cap); } }
+  // the tall tower: tapering stacked segments + spire, lit tip
+  const tm=new THREE.MeshStandardMaterial({color:0xb8c2d8,metalness:.8,roughness:.25}); const tw=new THREE.Group(); tw.position.set(o.towerX||18,0,z0-14); grp.add(tw);
+  let y=0; for(let k=0;k<9;k++){ const r=2.4*(1-k/10.5), hh=6.5-k*.35; const s=new THREE.Mesh(new THREE.CylinderGeometry(r*.92,r,hh,6),tm); s.position.y=y+hh/2; tw.add(s); y+=hh; }
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.35,14,8),tm); sp.position.y=y+7; tw.add(sp);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),new THREE.MeshBasicMaterial({color:0xff5a5a})); tip.position.y=y+14.2; tw.add(tip); grp.userData.tip=tip;
+  return grp; }
+function mkSunsetSky(){ return cTex(16,512,(g,w,h)=>{ const gr=g.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#1a1238'); gr.addColorStop(.35,'#4a2a5e'); gr.addColorStop(.6,'#b24f63'); gr.addColorStop(.78,'#ff9a5c'); gr.addColorStop(1,'#ffd39a'); g.fillStyle=gr; g.fillRect(0,0,w,h); }); }
+function mkSun(scene,x,y,z,r){ const t=cTex(256,256,(g,w,h)=>{ const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2); gr.addColorStop(0,'rgba(255,245,215,1)'); gr.addColorStop(.18,'rgba(255,220,150,1)'); gr.addColorStop(.35,'rgba(255,160,90,.45)'); gr.addColorStop(1,'rgba(255,120,80,0)'); g.fillStyle=gr; g.fillRect(0,0,w,h); });
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,fog:false})); s.scale.set(r,r,1); s.position.set(x,y,z); scene.add(s); return s; }
+
 /* ---------- photo-style illustrations painted in code (no stock photos available) ---------- */
 function paintPhoto(g,key,x,y,w,h){
   g.save(); roundRectPath(g,x,y,w,h,Math.min(w,h)*.02); g.clip();
@@ -1682,9 +1718,9 @@ ARC_GAMES.memory=function(c,g){ const S=_memOld(c,g); if(!mg3()) return S;
 const _dashOld=ARC_GAMES.dash;
 ARC_GAMES.dash=function(c,g){ const S=_dashOld(c,g); if(!mg3()) return S;
   const scene=new THREE.Scene(), U=1/50, GY=400, PX=150;
-  scene.background=cTex(16,256,(gg,w,h)=>{ const gr=gg.createLinearGradient(0,0,0,h); gr.addColorStop(0,'#2a1b4a'); gr.addColorStop(.45,'#c4536b'); gr.addColorStop(.75,'#ff9e5e'); gr.addColorStop(1,'#ffd29a'); gg.fillStyle=gr; gg.fillRect(0,0,w,h); });
-  scene.fog=new THREE.Fog(0xe9876a,30,90);
-  const cam=new THREE.PerspectiveCamera(40,800/480,.1,200); cam.position.set(3.2,3.0,8.4); cam.lookAt(3.2,1.2,0);
+  scene.background=mkSunsetSky();
+  scene.fog=new THREE.Fog(0xc9708a,60,190);
+  const cam=new THREE.PerspectiveCamera(40,800/480,.1,400); cam.position.set(3.2,2.4,8.8); cam.lookAt(3.2,2.2,0);
   scene.add(new THREE.HemisphereLight(0xffe2c4,0x40304a,1.1)); const sun=new THREE.DirectionalLight(0xffc48a,2.4); sun.position.set(-6,8,6); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); const sc=sun.shadow.camera; sc.left=-10; sc.right=20; sc.top=8; sc.bottom=-4; scene.add(sun);
   // road + pavement
   const roadT=cTex(512,256,(gg,w,h)=>{ gg.fillStyle='#2b2630'; gg.fillRect(0,0,w,h); for(let i=0;i<400;i++){ gg.fillStyle='rgba(255,255,255,'+Math.random()*.05+')'; gg.fillRect(Math.random()*w,Math.random()*h,2,2); } gg.fillStyle='#ffd166'; gg.fillRect(0,h*.62,w*.5,10); });
@@ -1693,11 +1729,9 @@ ARC_GAMES.dash=function(c,g){ const S=_dashOld(c,g); if(!mg3()) return S;
   const paveT=cTex(256,256,(gg,w,h)=>{ gg.fillStyle='#d9cfc2'; gg.fillRect(0,0,w,h); gg.strokeStyle='rgba(0,0,0,.12)'; gg.lineWidth=3; for(let i=0;i<=4;i++){ gg.beginPath(); gg.moveTo(i*64,0); gg.lineTo(i*64,h); gg.moveTo(0,i*64); gg.lineTo(w,i*64); gg.stroke(); } });
   paveT.wrapS=paveT.wrapT=THREE.RepeatWrapping; paveT.repeat.set(60,2);
   const pave=new THREE.Mesh(new THREE.PlaneGeometry(120,3),new THREE.MeshStandardMaterial({map:paveT,roughness:.9})); pave.rotation.x=-Math.PI/2; pave.position.set(20,.01,1.2); pave.receiveShadow=true; scene.add(pave);
-  { const gnd=new THREE.Mesh(new THREE.PlaneGeometry(400,120),new THREE.MeshStandardMaterial({color:0x3a2c3c,roughness:1})); gnd.rotation.x=-Math.PI/2; gnd.position.set(0,-.02,-60); scene.add(gnd); }
+  { const gnd=new THREE.Mesh(new THREE.PlaneGeometry(400,120),new THREE.MeshStandardMaterial({color:0x2c2238,roughness:.35,metalness:.5})); gnd.rotation.x=-Math.PI/2; gnd.position.set(0,-.02,-64); scene.add(gnd); }
   // skyline (parallax group)
-  const city=new THREE.Group(); scene.add(city); const winT=cTex(64,128,(gg,w,h)=>{ gg.fillStyle='#2c2440'; gg.fillRect(0,0,w,h); for(let y=6;y<h;y+=12) for(let x=6;x<w;x+=14){ gg.fillStyle=Math.random()<.28?'#ffd88a':'#3a3150'; gg.fillRect(x,y,7,6); } }); winT.wrapS=winT.wrapT=THREE.RepeatWrapping;
-  for(let i=0;i<46;i++){ const h=3+Math.random()*9, w=2+Math.random()*3; const t=winT.clone(); t.needsUpdate=true; t.repeat.set(w/1.5,h/3); const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,2),new THREE.MeshStandardMaterial({map:t,emissive:0xffc070,emissiveMap:t,emissiveIntensity:.35,roughness:.6})); b.position.set(-30+i*3.4,h/2,-24-Math.random()*12); city.add(b); }
-  { const tw=new THREE.Mesh(new THREE.ConeGeometry(1.2,22,6),new THREE.MeshStandardMaterial({color:0x5c4d73,roughness:.5,metalness:.3})); tw.position.set(16,11,-26); city.add(tw); }
+  const city=mkSkyline(scene,{z0:-75,n:34,span:220,x0:-80,maxH:30,towerX:30}); mkSun(scene,12,10,-120,40);
   // runner = your character
   const me3=buildChar(me); me3.scale.setScalar(1.25); scene.add(me3); me3.rotation.y=Math.PI/2;
   const obsM=new Map(), cofM=new Map();
@@ -1720,8 +1754,10 @@ ARC_GAMES.dash=function(c,g){ const S=_dashOld(c,g); if(!mg3()) return S;
     if(finM) finM.position.set(left*(.34+.3)*.9*U,0,.2);
     mg3Draw(S,g);
     // labels over obstacles
-    for(const o of st.obs){ const p=mg3Proj(cam,wx(o.x+o.w/2),o.h*U+.35,0); g.font='800 12px Rubik,Arial'; const tw=g.measureText(o.l).width+16; g.fillStyle='rgba(255,255,255,.95)'; roundRectPath(g,p.x-tw/2,p.y-22,tw,22,11); g.fill(); aText(g,o.l,p.x,p.y-7,'800 12px Rubik,Arial','#222'); }
-    S.fx.forEach((f,i)=>{ g.globalAlpha=Math.min(1,f.a); aText(g,f.t,400,120+i*28,'900 22px Rubik,Arial',f.c); }); g.globalAlpha=1;
+    for(const o of st.obs){ if(o.x<-60||o.x>860) continue; const p=mg3Proj(cam,wx(o.x+o.w/2),o.h*U+.2,0); g.font='900 17px Rubik,Arial'; const tw=g.measureText(o.l).width+26; const y=p.y-44;
+      g.fillStyle=o.hit?'rgba(120,120,120,.9)':'#ffd166'; g.shadowColor='rgba(0,0,0,.45)'; g.shadowBlur=10; roundRectPath(g,p.x-tw/2,y,tw,32,16); g.fill(); g.shadowBlur=0;
+      g.beginPath(); g.moveTo(p.x-7,y+31); g.lineTo(p.x+7,y+31); g.lineTo(p.x,y+40); g.fill(); aText(g,o.l,p.x,y+22,'900 17px Rubik,Arial','#1d1420'); }
+    S.fx.forEach((f,i)=>{ g.globalAlpha=Math.min(1,f.a); g.fillStyle='rgba(12,10,22,.78)'; roundRectPath(g,240,96+i*40,320,34,17); g.fill(); aText(g,f.t,400,120+i*40,'900 19px Rubik,Arial',f.c); }); g.globalAlpha=1;
     aHud(g,'❤️'.repeat(Math.max(0,st.lives))+'  ⏱ '+Math.ceil(Math.max(0,st.dur-st.t)/1000)+'s to deadline','⭐ '+S.score,st.t/st.dur,'#ffd166'); };
   return S; };
 
@@ -1811,7 +1847,7 @@ ARC_GAMES.beat=function(c,g){ const S=_beatOld(c,g); if(!mg3()) return S;
   const desk=new THREE.Mesh(new THREE.BoxGeometry(12,.2,4),new THREE.MeshStandardMaterial({map:wt,roughness:.5})); desk.position.set(0,0,0); scene.add(desk);
   // main monitor showing the edit
   const scr=cTex(960,540,(gg,w,h)=>{ const gr=gg.createLinearGradient(0,0,0,h); gr.addColorStop(0,COL[S.scene%5]); gr.addColorStop(1,'#11151c'); gg.fillStyle=gr; gg.fillRect(0,0,w,h); gg.font='260px serif'; gg.textAlign='center'; gg.textBaseline='middle'; gg.fillText(SCN[S.scene],w/2,h/2+10);
-    gg.textBaseline='alphabetic'; gg.fillStyle='#ff5252'; gg.font='700 30px Rubik,Arial'; gg.textAlign='left'; gg.fillText('● REC  CAIRO_EDIT_v'+(S.scene+1),28,48); gg.strokeStyle='rgba(255,255,255,.25)'; gg.lineWidth=2; gg.strokeRect(20,20,w-40,h-40); });
+    gg.textBaseline='alphabetic'; gg.fillStyle='#ff5252'; gg.font='700 30px Rubik,Arial'; gg.textAlign='left'; gg.fillText('● REC  RICH_EDIT_v'+(S.scene+1),28,48); gg.strokeStyle='rgba(255,255,255,.25)'; gg.lineWidth=2; gg.strokeRect(20,20,w-40,h-40); });
   const frame=new THREE.MeshStandardMaterial({color:0x0c0d10,metalness:.6,roughness:.3});
   const mon=new THREE.Group(); mon.position.set(0,.1,-.6); scene.add(mon);
   const bez=new THREE.Mesh(new THREE.BoxGeometry(4.6,2.7,.14),frame); bez.position.y=2.05; mon.add(bez);
@@ -3143,6 +3179,52 @@ function loop(now){ const dt=Math.min(3,(now-lastNow)/16.67); lastNow=now; objPe
   try{ update(dt); if(titleOn) titleTick(); else draw(); }catch(e){ console.error(e); }
   requestAnimationFrame(loop); }
 
+/* ---------- 3D title scene (falls back to the painted 2D one) ---------- */
+const T3={ok:undefined};
+function title3D(){ if(T3.ok!==undefined) return T3.ok;
+  try{ if(!initGL()) throw 0; const cv=document.createElement('canvas'); cv.id='tbg3'; cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block';
+    tbg.parentNode.insertBefore(cv,tbg); const r=new THREE.WebGLRenderer({canvas:cv,antialias:true}); r.setPixelRatio(Math.min(1.5,devicePixelRatio||1)); r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.3; r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap;
+    const sc=new THREE.Scene(); sc.background=mkSunsetSky(); sc.fog=new THREE.Fog(0xb05a74,70,230);
+    const cam=new THREE.PerspectiveCamera(42,1,.1,600);
+    sc.add(new THREE.HemisphereLight(0xffd6c0,0x3a3050,1.4)); const sun=new THREE.DirectionalLight(0xffb27a,2.2); sun.position.set(20,14,-30); sc.add(sun);
+    const key=new THREE.DirectionalLight(0xffe2c8,1.4); key.position.set(-6,10,12); key.castShadow=true; key.shadow.mapSize.set(1024,1024); const s=key.shadow.camera; s.left=-16; s.right=16; s.top=6; s.bottom=-6; sc.add(key);
+    mkSun(sc,26,9,-150,60);
+    const city=mkSkyline(sc,{z0:-95,n:44,span:260,x0:-130,maxH:34,towerX:-22});
+    // water with sunset streaks
+    const wt=cTex(256,256,(g,w,h)=>{ g.fillStyle='#2a1d3c'; g.fillRect(0,0,w,h); for(let i=0;i<260;i++){ g.fillStyle='rgba(255,'+(140+Math.random()*80|0)+',120,'+(Math.random()*.35)+')'; g.fillRect(Math.random()*w,Math.random()*h,6+Math.random()*20,1.5); } }); wt.wrapS=wt.wrapT=THREE.RepeatWrapping; wt.repeat.set(10,10);
+    const water=new THREE.Mesh(new THREE.PlaneGeometry(400,120),new THREE.MeshStandardMaterial({map:wt,metalness:.1,roughness:.35,color:0x6a4a7a,emissive:0xffffff,emissiveMap:wt,emissiveIntensity:.7})); water.rotation.x=-Math.PI/2; water.position.set(0,-.4,-30); sc.add(water);
+    // boardwalk + railing + lamps
+    const bt=woodTex().clone(); bt.needsUpdate=true; bt.repeat.set(14,4);
+    const walk=new THREE.Mesh(new THREE.BoxGeometry(120,.4,30),new THREE.MeshStandardMaterial({map:bt,roughness:.6,color:0xd9b38c})); walk.position.set(0,-.2,12); walk.receiveShadow=true; sc.add(walk);
+    const railM=new THREE.MeshStandardMaterial({color:0x2b2633,metalness:.7,roughness:.3});
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(80,.08,.08),railM); rail.position.set(0,1.05,-2.9); sc.add(rail);
+    const lamps=[]; for(let i=-5;i<=5;i++){ const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,2.6,8),railM); p.position.set(i*5.5,1.3,-2.8); sc.add(p);
+      const bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),new THREE.MeshBasicMaterial({color:0xffe2a8})); bulb.position.set(i*5.5,2.7,-2.8); sc.add(bulb);
+      if(Math.abs(i)<=3){ const l=new THREE.PointLight(0xffc27a,6,7,2); l.position.copy(bulb.position); sc.add(l); } }
+    // plane
+    const pl=new THREE.Group(); const pm=new THREE.MeshStandardMaterial({color:0xf2f2f5,metalness:.4,roughness:.4});
+    const fus=new THREE.Mesh(new THREE.CapsuleGeometry(.35,3.2,6,12),pm); fus.rotation.z=Math.PI/2; pl.add(fus); const wing=new THREE.Mesh(new THREE.BoxGeometry(1,.06,4.2),pm); pl.add(wing); const tail=new THREE.Mesh(new THREE.BoxGeometry(.6,.9,.06),pm); tail.position.set(-1.7,.45,0); pl.add(tail);
+    const blink=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color:0xff3b3b})); blink.position.set(0,0,2.1); pl.add(blink); pl.scale.setScalar(1.2); sc.add(pl);
+    // the team, walking in 3D
+    const walkers=TW.map((t,i)=>{ const c=buildChar(t.p); c.scale.setScalar(1.1); c.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } }); sc.add(c); return {t,c,z:-1.2+t.lane*1.7}; });
+    T3.ok={r,cv,sc,cam,city,walkers,pl,blink,water,wt}; }
+  catch(e){ if(e) console.warn('title3D',e); T3.ok=null; } return T3.ok; }
+function drawTitle3D(w,h,d){ const T=title3D(); if(!T) return false; const cw=Math.round(w), ch=Math.round(h);
+  if(T.cv.width!==Math.round(cw*T.r.getPixelRatio())) T.r.setSize(cw,ch,false);
+  const t=performance.now()/1000, asp=cw/ch; T.cam.aspect=asp; T.cam.fov=asp<1?58:42; T.cam.updateProjectionMatrix();
+  T.cam.position.set(Math.sin(t*.05)*2.5,2.8,17); T.cam.lookAt(Math.sin(t*.05)*1.2,6.2,-20);
+  T.wt.offset.set(t*.004,t*.01); T.city.userData.tip.visible=(t%1.4)<.7; T.blink.visible=(t%1)<.5;
+  const px=((t*3)%160)-80; T.pl.position.set(px,19+Math.sin(t*.3),-40); T.pl.rotation.y=0;
+  const half=Math.tan(T.cam.fov*Math.PI/360)*17*asp+3;
+  for(const W of T.walkers){ const tt=W.t; tt.x+=tt.v; if(tt.x>1.1) tt.x=-.1; if(tt.x<-.1) tt.x=1.1; const x=(tt.x-.5)*2*half, c=W.c, u=c.userData;
+    c.position.set(x,0,W.z); c.rotation.y=tt.v>0?Math.PI/2:-Math.PI/2; const s=Math.sin(t*7+tt.b); u.lL.rotation.x=s*.6; u.lR.rotation.x=-s*.6; u.aL.rotation.x=-s*.5; u.aR.rotation.x=s*.5; u.body.position.y=Math.abs(s)*.04; }
+  T.r.render(T.sc,T.cam);
+  // name tags on the 2D layer
+  const g=tg; g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,w,h);
+  for(const W of T.walkers.slice().sort((a,b)=>a.z-b.z)){ const v=new THREE.Vector3(W.c.position.x,2.2*1.1/1.25,W.z).project(T.cam); if(v.z>1) continue; const x=(v.x+1)/2*w, y=(1-v.y)/2*h;
+    const n=nick(W.t.p); g.font='800 13px Rubik,Arial'; const tw=g.measureText(n).width+18; g.fillStyle='rgba(12,14,28,.72)'; roundRectPath(g,x-tw/2,y-22,tw,22,11); g.fill(); g.fillStyle='#fff'; g.textAlign='center'; g.fillText(n,x,y-6); }
+  return true; }
+
 /* =====================================================================
    TITLE SCREEN + START  (v4: animated Dubai skyline scene)
    ===================================================================== */
@@ -3155,6 +3237,7 @@ function drawTitle(){
   const r=tbg.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1);
   if(tbg.width!==Math.round(r.width*d)){ tbg.width=Math.round(r.width*d); tbg.height=Math.round(r.height*d); }
   const w=tbg.width/d, h=tbg.height/d, g=tg; g.setTransform(d,0,0,d,0,0);
+  if(drawTitle3D(w,h,d)) return;
   const hz=h*.66; // horizon
   // sky at golden hour
   g.fillStyle=lg(g,0,0,0,hz,['#1b1d3f','#4b2e5e','#b5527a','#f08a5d','#ffd08a']); g.fillRect(0,0,w,hz);
