@@ -1033,10 +1033,10 @@ function twist(then){
       ['omar',["…So I can stop taking down sticky notes?"]],
       ['okafor',["You can stop. I'm out of apologies. And out of sticky notes."]]],()=>{ toast('🤯 TWIST: O. was Okafor all along'); if(!G.twist) addRep(10,'🤯 The real O.'); G.twist=1; then(); }),900); }); },700); }
 function showEnd(e){
-  const mins=Math.max(1,Math.round(G.playMs/60000)), met=Object.keys(G.met).length;
+  const mins=Math.max(1,Math.round(G.playMs/60000)), met=metCount();
   const html='<h2>CASE CLOSED</h2><div class="q">Ending unlocked: <b style="color:var(--gold)">'+esc(e.title)+'</b><br>'+
     Object.keys(G.endings).length+' of '+ENDINGS.length+' endings found.</div>'+
-    '<div class="endgrid"><div><b>⭐ '+G.rep+'</b><span>'+rank(G.rep).toUpperCase()+'</span></div><div><b>'+met+'/'+ROSTER.length+'</b><span>COLLEAGUES MET</span></div>'+
+    '<div class="endgrid"><div><b>⭐ '+G.rep+'</b><span>'+rank(G.rep).toUpperCase()+'</span></div><div><b>'+met+'/'+teamSize()+'</b><span>COLLEAGUES MET</span></div>'+
     '<div><b>'+G.clues.length+'</b><span>CLUES FOUND</span></div><div><b>'+mins+' min</b><span>CASE TIME</span></div></div>'+
     '<div class="sub">The office is still open: walk-in clients, coffee runs, plants to water and colleagues to meet.</div>'+
     '<div class="mrow"><button class="btn" id="eRoam">KEEP PLAYING ▸</button><button class="btn ghost" id="eAgain">TRY ANOTHER ENDING</button></div>';
@@ -1919,9 +1919,9 @@ function talk(n){
 }
 // first meeting: intro + rep
 function meet(n,silent){ if(n.temp||G.met[n.id]) return false; G.met[n.id]=1;
-  const c=Object.keys(G.met).length; save(); updateHUD();
-  if(silent){ toast('🤝 Met '+nick(n)+' ('+c+'/'+ROSTER.length+')'); G.rep+=1; return false; }
-  say(n.id,["Hi! I'm "+nick(n)+", "+n.base.role+" here in "+OFFICES[n.office].short+".",n.base.lines[0]],()=>addRep(1,'Met '+nick(n)+' ('+c+'/'+ROSTER.length+')'));
+  const c=metCount(); save(); updateHUD();
+  if(silent){ toast('🤝 Met '+nick(n)+' ('+c+'/'+teamSize()+')'); G.rep+=1; return false; }
+  say(n.id,["Hi! I'm "+nick(n)+", "+n.base.role+" here in "+OFFICES[n.office].short+".",n.base.lines[0]],()=>addRep(1,'Met '+nick(n)+' ('+c+'/'+teamSize()+')'));
   return true; }
 // gossip that nudges toward the current objective
 function hintLine(n){ const s=step(); if(!s) return n.base.lines[0];
@@ -2277,8 +2277,8 @@ function toggleZoom(){ zoomClose=!zoomClose; fitCanvas(); toast(zoomClose?'🔍 
 let jTab='case';
 const RANKS=[[0,'New Starter'],[6,'Settling In'],[18,'One of the Team'],[35,'Senior Sleuth'],[60,'RICH Legend']];
 function journal(){ if(dlg.on) return;
-  const s=step(), met=Object.keys(G.met).length, pct=Math.round(100*Math.min(1,G.step/STEPS.length));
-  let h='<h2>📋 CASE FILE</h2><div class="jtabs"><button data-t="case">🔍 Case</button><button data-t="team">👥 Team '+met+'/'+ROSTER.length+'</button><button data-t="stats">⭐ Standing</button></div><div id="jBody"></div>'+
+  const s=step(), met=metCount(), pct=Math.round(100*Math.min(1,G.step/STEPS.length));
+  let h='<h2>📋 CASE FILE</h2><div class="jtabs"><button data-t="case">🔍 Case</button><button data-t="team">👥 Team '+met+'/'+teamSize()+'</button><button data-t="stats">⭐ Standing</button></div><div id="jBody"></div>'+
     '<div class="mrow"><button class="btn" id="jClose">CLOSE</button><button class="btn ghost" id="jNew">NEW GAME</button></div>';
   openModal(h,k=>{ const l=k.toLowerCase(); if(['j','escape','enter',' ','e'].includes(l)) closeModal(); if(l==='arrowright'||l==='arrowleft'){ const o=['case','team','stats'], i=o.indexOf(jTab); show(o[(i+(l==='arrowright'?1:2))%3]); } });
   const show=t=>{ jTab=t; document.querySelectorAll('.jtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); const B=$('jBody'); B.innerHTML='';
@@ -2319,7 +2319,9 @@ function help(){ if(dlg.on) return;
 /* =====================================================================
    HUD
    ===================================================================== */
-function completion(){ const st=(G.done?STEPS.length:G.step)/STEPS.length, gm=arcDoneCount()/8, mt=Math.min(1,Object.keys(G.met).length/ROSTER.length); return Math.round(st*70+gm*20+mt*10); }
+function teamSize(){ return ROSTER.filter(p=>p.id!==me.id).length; }
+function metCount(){ return Object.keys(G.met).filter(k=>k!==me.id&&person(k)).length; }
+function completion(){ const st=(G.done?STEPS.length:G.step)/STEPS.length, gm=arcDoneCount()/8, mt=Math.min(1,metCount()/teamSize()); return Math.round(st*70+gm*20+mt*10); }
 function updateHUD(){
   const s=step();
   if(s){ $('objCh').textContent=s.ch;
@@ -2327,7 +2329,7 @@ function updateHUD(){
     if(!s.fly&&off&&off!==map.id) t+=' (in '+OFFICES[off].short+')';
     $('objTxt').textContent='🎯 '+t; }
   else { $('objCh').textContent=G.done?'CASE CLOSED':'';
-    $('objTxt').textContent=G.done?'🌴 Free roam: help walk-ins, coffee runs, meet all '+ROSTER.length+' colleagues':''; }
+    $('objTxt').textContent=G.done?'🌴 Free roam: help walk-ins, coffee runs, meet all '+teamSize()+' colleagues':''; }
   $('objBar').firstChild.style.width=Math.round(100*Math.min(1,G.step/STEPS.length))+'%';
   { const p=completion(); $('donePill').innerHTML='📊 <b>'+p+'%</b> complete<i><u style="width:'+p+'%"></u></i>'; }
   $('locPill').textContent=map.name;
