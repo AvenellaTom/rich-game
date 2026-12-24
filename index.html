@@ -326,6 +326,31 @@ kbd{ background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); b
 @keyframes dpop{ from{ transform:translateX(-50%) translateY(14px); opacity:0; } }
 #dPortrait{ border-radius:16px; box-shadow:0 0 0 2px rgba(255,209,102,.6), 0 8px 20px rgba(0,0,0,.4); }
 #dMore{ animation:nudge 1s ease-in-out infinite; } @keyframes nudge{ 50%{ transform:translateX(3px); } }
+
+/* phones: challenges go full screen; sideways phones put the buttons in a column beside the game */
+.arcTurn{ display:none; }
+/* upright phones: the challenge turns sideways so it fills the screen */
+#arc.rot{ position:fixed; inset:auto; top:0; left:100vw; width:100vh; width:100dvh; height:100vw; transform-origin:0 0; transform:rotate(90deg); border-radius:0; background:#05080d; z-index:200; }
+#arc.rot .arcBox{ max-width:100%; max-height:100%; width:100%; height:100%; border-radius:0; box-shadow:none; display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr; }
+#arc.rot .arcHead{ grid-column:1 / -1; padding:4px 10px; gap:8px; } #arc.rot .arcHead small{ display:none; } #arc.rot .arcHead h3{ font-size:15px; } #arc.rot .arcHead>span{ font-size:18px; }
+#arc.rot .arcStage{ grid-column:1; grid-row:2; }
+#arc.rot .arcBtns, #arc.rot .arcBtns.quiz, #arc.rot .arcBtns.quiz.four{ grid-column:2; grid-row:2; display:flex; flex-direction:column; justify-content:center; flex-wrap:nowrap; width:min(200px,26vh); padding:6px; gap:6px; }
+#arc.rot .arcBtns:empty{ display:none; }
+#arc.rot .arcBtns.quiz::before{ display:none; }
+#arc.rot .arcBtns button, #arc.rot .arcBtns.quiz button{ flex:1 1 0; max-height:78px; padding:6px 10px; font-size:13px; line-height:1.2; text-align:left; clip-path:none; border-radius:10px; }
+#arc.rot .arcCard{ font-size:12px; gap:4px; }
+#arc.rot .arcCard{ overflow:auto; justify-content:center; }
+@media (max-height:520px) and (orientation:landscape){
+  #arc{ border-radius:0; background:#05080d; }
+  .arcBox{ max-width:100%; max-height:100%; width:100%; height:100%; border-radius:0; box-shadow:none; display:grid; grid-template-columns:1fr auto; grid-template-rows:auto 1fr; }
+  .arcHead{ grid-column:1 / -1; padding:4px 10px; gap:8px; } .arcHead small{ display:none; } .arcHead h3{ font-size:15px; } .arcHead>span{ font-size:18px; }
+  .arcStage{ grid-column:1; grid-row:2; }
+  .arcBtns, .arcBtns.quiz, .arcBtns.quiz.four{ grid-column:2; grid-row:2; display:flex; flex-direction:column; justify-content:center; flex-wrap:nowrap; width:min(200px,26vw); padding:6px; gap:6px; }
+  .arcBtns:empty{ display:none; }
+  .arcBtns.quiz::before{ display:none; }
+  .arcBtns button, .arcBtns.quiz button{ flex:1 1 0; max-height:78px; padding:6px 10px; font-size:13px; line-height:1.2; text-align:left; clip-path:none; border-radius:10px; }
+  .arcCard{ font-size:12px; gap:4px; }
+}
 @media (max-height:620px){ .arcHead{ padding:6px 12px; } .arcHead h3{ font-size:17px; } .arcHead>span{ font-size:22px; } .arcCard{ gap:6px; font-size:13px; } .arcScore{ font-size:38px; } }
 @media (max-width:560px){ .arcBtns.quiz{ gap:6px 10px; padding:8px 10px; } .arcBtns.quiz button{ padding:8px 18px; font-size:14px; } }
 </style>
@@ -1238,7 +1263,7 @@ function openArcade(id,practice){ arcCur=id;
   const el=$('arc'); el.classList.remove('hidden');
   const won=arcWonCount();
   el.innerHTML='<div class="arcBox" style="--ac:'+A.col+'"><div class="arcHead"><span>'+A.icon+'</span><div><small>OFFICE CHALLENGE · '+esc(OFFICES[A.office].short.toUpperCase())+(arcPractice?' · PRACTICE':'')+'</small><h3>'+esc(A.name)+'</h3></div><button class="arcX" id="arcX">✕</button></div>'+
-   '<div class="arcStage"><canvas id="arcC" width="800" height="480"></canvas><div class="arcCard" id="arcCard"><p>'+A.how+'</p>'+
+   '<div class="arcStage"><canvas id="arcC" width="800" height="480"></canvas><div class="arcTurn">🔄 Turn your phone sideways for a bigger view</div><div class="arcCard" id="arcCard"><p>'+A.how+'</p>'+
    '<div class="arcMeta">✅ Finish a round to complete it · 🎯 Beat it: <b>'+A.target+' '+A.unit+'</b>'+(st.best!=null?' · 🏅 Best: <b>'+st.best+'</b>':'')+(st.won?' · 🏆 Beaten':st.done?' · ✅ Completed':'')+'</div>'+
    '<div class="arcTrophies">'+ARC_ORDER.map(k=>'<span class="'+(arcState()[k]&&arcState()[k].won?'on':'')+'" title="'+esc(ARC[k].name)+'">'+ARC[k].icon+'</span>').join('')+'<em>'+arcDoneCount()+'/8 played · '+won+'/8 beaten · beat all eight to become Office Champion 🏆</em></div>'+
    '<button class="btn" id="arcGo">PLAY ▸</button></div></div><div class="arcBtns" id="arcBtns"></div></div>';
@@ -1246,16 +1271,24 @@ function openArcade(id,practice){ arcCur=id;
   const g=$('arcC').getContext('2d'), gr=g.createLinearGradient(0,0,800,480); gr.addColorStop(0,A.col); gr.addColorStop(1,'#0e1620'); g.fillStyle=gr; g.fillRect(0,0,800,480);
   g.globalAlpha=.12; g.font='160px serif'; g.textAlign='center'; g.textBaseline='middle'; for(let i=0;i<6;i++) g.fillText(A.icon,(i*170+60)%860,i%2?120:380); g.globalAlpha=1; g.textBaseline='alphabetic';
 }
-function fitArc(){ const box=document.querySelector('.arcBox'); if(!box) return; const c=$('arcC'), wrap=$('arc').getBoundingClientRect();
-  const used=box.querySelector('.arcHead').offsetHeight+$('arcBtns').offsetHeight+8, availH=wrap.height*.96-used, availW=Math.min(860,wrap.width*.96)-6;
-  const w=Math.max(200,Math.min(availW,availH*800/480)); c.style.width=w+'px'; c.style.height=(w*480/800)+'px'; }
+function arcRotOn(){ return matchMedia('(orientation:portrait) and (max-width:600px)').matches; }
+function arcEv(e){ const ar=$('arc').getBoundingClientRect(), m=t=>t&&({clientX:t.clientY-ar.top, clientY:ar.right-t.clientX}), o=m(e)||{}, tl=e.touches&&[...e.touches].map(m), ct=e.changedTouches&&[...e.changedTouches].map(m);
+  return new Proxy(e,{get(t,p){ if(p==='clientX'||p==='clientY') return o[p]; if(p==='touches') return tl; if(p==='changedTouches') return ct; const v=t[p]; return typeof v==='function'?v.bind(t):v; }}); }
+function arcWrapInput(c){ if(!c) return; if(!c._rb){ c._rb=1; c.getBoundingClientRect=function(){ const r=Element.prototype.getBoundingClientRect.call(this), a=$('arc'); if(!a||!a.classList.contains('rot')) return r; const ar=a.getBoundingClientRect(), L=r.top-ar.top, T=ar.right-r.right; return {left:L,top:T,width:r.height,height:r.width,right:L+r.height,bottom:T+r.width,x:L,y:T}; }; }
+  ['onclick','onmousedown','onmousemove','onmouseup','ontouchstart','ontouchmove','ontouchend'].forEach(k=>{ const f=c[k]; if(typeof f!=='function'||f._rw) return; const w=function(e){ return f.call(this,$('arc').classList.contains('rot')?arcEv(e):e); }; w._rw=1; c[k]=w; }); }
+function fitArc(){ const box=document.querySelector('.arcBox'); if(!box) return; const arcEl=$('arc'); arcEl.classList.toggle('rot',arcRotOn()); const c=$('arcC'), wrap={width:arcEl.offsetWidth,height:arcEl.offsetHeight}, btns=$('arcBtns');
+  const side=getComputedStyle(box).display==='grid', full=side||matchMedia('(max-width:600px) and (orientation:portrait)').matches, f=full?1:.96;
+  const head=box.querySelector('.arcHead').offsetHeight, bw=side&&btns.children.length?btns.offsetWidth:0, bh=side?0:btns.offsetHeight;
+  const availH=wrap.height*f-head-bh-(full?0:8), availW=(full?wrap.width:Math.min(860,wrap.width*.96)-6)-bw;
+  const w=Math.max(200,Math.min(availW,availH*800/480)); c.style.width=w+'px'; c.style.height=(w*480/800)+'px'; ARC_K=Math.max(1,Math.min(1.5,560/w)); }
+let ARC_K=1;
 addEventListener('resize',()=>{ if(arcOn) fitArc(); });
 function closeArcade(){ arcOn=false; cancelAnimationFrame(arcRAF); arcGame=null; $('arc').classList.add('hidden'); $('arc').innerHTML=''; }
 let arcRAF=0, arcGame=null;
 function startArc(id){
   $('arcCard').classList.add('hidden'); const c=$('arcC'), g=c.getContext('2d'); c.onclick=c.onmousemove=c.ontouchstart=null;
   const game=ARC_GAMES[id](c,g); arcGame=game; game.id=id; let last=performance.now();
-  const loop=now=>{ if(arcGame!==game) return; const dt=Math.min(50,now-last); last=now; game.update(dt); game.draw(); if(game.over){ arcGame=null; return endArc(game); } arcRAF=requestAnimationFrame(loop); };
+  const loop=now=>{ if(arcGame!==game) return; const dt=Math.min(50,now-last); last=now; arcWrapInput(c); game.update(dt); game.draw(); if(game.over){ arcGame=null; return endArc(game); } arcRAF=requestAnimationFrame(loop); };
   arcRAF=requestAnimationFrame(loop);
 }
 function endArc(game){
@@ -1281,7 +1314,7 @@ function arcKeyUp(e){ if(arcOn&&arcGame&&arcGame.keyUp) arcGame.keyUp(e.key); }
 function aRR(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 function aText(g,t,x,y,font,col,al){ g.font=font; g.fillStyle=col; g.textAlign=al||'center'; g.fillText(t,x,y); }
 function aWrap(g,t,x,y,maxW,lh){ const w=t.split(' '); let line=''; const out=[]; for(const s of w){ const tt=line?line+' '+s:s; if(g.measureText(tt).width>maxW&&line){ out.push(line); line=s; } else line=tt; } out.push(line); out.forEach((l,i)=>g.fillText(l,x,y+i*lh)); return out.length; }
-function aHud(g,left,right,pct,col){ g.fillStyle='rgba(8,14,20,.78)'; g.fillRect(0,0,800,40); aText(g,left,16,26,'800 16px Rubik,Arial','#fff','left'); aText(g,right,784,26,'800 16px Rubik,Arial','#ffd166','right');
+function aHud(g,left,right,pct,col){ const fs=Math.round(16*ARC_K); g.fillStyle='rgba(8,14,20,.78)'; g.fillRect(0,0,800,40); aText(g,left,12,20+fs*.38,'800 '+fs+'px Rubik,Arial','#fff','left'); aText(g,right,788,20+fs*.38,'800 '+fs+'px Rubik,Arial','#ffd166','right');
   if(pct!=null){ g.fillStyle='rgba(255,255,255,.15)'; g.fillRect(0,40,800,4); g.fillStyle=col||'#5dade2'; g.fillRect(0,40,800*Math.max(0,pct),4); } }
 function aButtons(list,on,cls){ const b=$('arcBtns'); b.className='arcBtns'+(cls?' '+cls:''); b.innerHTML=list.map((t,i)=>'<button data-i="'+i+'">'+t+'</button>').join(''); fitArc(); b.querySelectorAll('button').forEach(x=>x.onclick=()=>on(+x.dataset.i)); }
 
